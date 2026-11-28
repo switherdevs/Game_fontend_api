@@ -15,6 +15,7 @@ test("callApi sends Bearer token and parses successful JSON", { concurrency: fal
   assert.deepEqual(await api.callApi("/api/characters"), [{ id: 3 }]);
   assert.equal(request.url, "http://localhost:5254/api/characters");
   assert.equal(request.options.headers.Authorization, "Bearer test-token");
+  assert.equal(request.options.credentials, "include");
   delete globalThis.localStorage;
   delete globalThis.window;
 });

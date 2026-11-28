@@ -43,7 +43,7 @@ export default function ImageSourcesPage() {
           <li>
             <strong>4. Kiểu chữ & Typography</strong>
             <span>
-              Sử dụng bộ font <em>Cinzel</em> (Google Fonts) cho tiêu đề mang phong cách sử thi, và <em>Plus Jakarta Sans</em> cho
+              Sử dụng bộ font <em>Playfair Display</em> (Google Fonts) cho tiêu đề mang phong cách sử thi, và <em>Plus Jakarta Sans</em> cho
               văn bản đọc với độ nét cao, tương thích toàn diện và chuẩn mực với hệ ký tự tiếng Việt có dấu.
             </span>
           </li>

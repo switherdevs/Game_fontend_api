@@ -1,0 +1,20 @@
+:root {
+  --ink: #10272b;
+  --ink-soft: #1b3a3c;
+  --paper: #f3edda;
+  --paper-light: #fff9e9;
+  --gold: #d6a84f;
+  --rust: #a84d37;
+  --moss: #66765a;
+  --line: rgba(16, 39, 43, .18);
+  --muted: #68716a;
+  --font-body: Arial, Helvetica, sans-serif;
+  --font-display: Georgia, 'Times New Roman', serif;
+  --space-1: .5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: 5rem;
+  --content: 1180px;
+}

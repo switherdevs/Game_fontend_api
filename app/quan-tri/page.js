@@ -14,6 +14,14 @@ export default function AdminPage() {
   const [loading, setLoading] = useState(true);
   const [actionBusyId, setActionBusyId] = useState(null);
 
+  // In-page modals state
+  const [approveTarget, setApproveTarget] = useState(null);    // order to approve
+  const [rejectTarget, setRejectTarget] = useState(null);      // order to reject
+  const [rejectNote, setRejectNote] = useState("");
+  const [rejectNoteError, setRejectNoteError] = useState("");
+  const [deleteCharTarget, setDeleteCharTarget] = useState(null); // character to delete
+  const [modalError, setModalError] = useState("");
+
   // Tab 1: Topup orders
   const [topupFilter, setTopupFilter] = useState("Pending"); // Pending, Approved, Rejected, Cancelled, All
   const [orders, setOrders] = useState([]);
@@ -137,29 +145,32 @@ export default function AdminPage() {
   }, [activeTab, topupFilter, requireLogin, router]);
 
   // Approve Order
-  async function handleApprove(order) {
+  function openApproveModal(order) {
     if (actionBusyId) return;
-    const ok = window.confirm(
-      `Xác nhận đã nhận ${formatVnd(order.amount)} với nội dung ${order.transferContent}? Tài khoản ${order.username} sẽ được cộng ${formatXu(order.xuReceived)}.`
-    );
-    if (!ok) return;
+    setModalError("");
+    setApproveTarget(order);
+  }
 
-    setActionBusyId(order.id);
+  async function handleConfirmApprove() {
+    if (!approveTarget || actionBusyId) return;
+    setActionBusyId(approveTarget.id);
+    setModalError("");
     try {
-      await callApi(`/api/admin/topups/${order.id}/approve`, "PUT");
+      await callApi(`/api/admin/topups/${approveTarget.id}/approve`, "PUT");
+      const id = approveTarget.id;
+      setApproveTarget(null);
       if (topupFilter === "Pending") {
-        setOrders((prev) => prev.filter((o) => o.id !== order.id));
+        setOrders((prev) => prev.filter((o) => o.id !== id));
       } else {
         setOrders((prev) =>
-          prev.map((o) => (o.id === order.id ? { ...o, status: "Approved" } : o))
+          prev.map((o) => (o.id === id ? { ...o, status: "Approved" } : o))
         );
       }
     } catch (err) {
+      setModalError(err.message || "Không thể duyệt đơn nạp.");
       if (err.status === 409) {
-        window.alert(err.message || "Đơn đã được xử lý trước đó.");
+        setApproveTarget(null);
         await loadTopups(topupFilter);
-      } else {
-        window.alert(err.message || "Không thể duyệt đơn nạp.");
       }
     } finally {
       setActionBusyId(null);
@@ -167,27 +178,41 @@ export default function AdminPage() {
   }
 
   // Reject Order
-  async function handleReject(order) {
+  function openRejectModal(order) {
     if (actionBusyId) return;
-    const note = window.prompt("Nhập lý do từ chối đơn nạp:");
-    if (!note || !note.trim()) return;
+    setRejectNote("");
+    setRejectNoteError("");
+    setModalError("");
+    setRejectTarget(order);
+  }
 
-    setActionBusyId(order.id);
+  async function handleConfirmReject() {
+    if (!rejectTarget || actionBusyId) return;
+    if (!rejectNote.trim()) {
+      setRejectNoteError("Vui lòng nhập lý do từ chối.");
+      return;
+    }
+    setActionBusyId(rejectTarget.id);
+    setRejectNoteError("");
+    setModalError("");
     try {
-      await callApi(`/api/admin/topups/${order.id}/reject`, "PUT", { note: note.trim() });
+      await callApi(`/api/admin/topups/${rejectTarget.id}/reject`, "PUT", { note: rejectNote.trim() });
+      const id = rejectTarget.id;
+      const note = rejectNote.trim();
+      setRejectTarget(null);
+      setRejectNote("");
       if (topupFilter === "Pending") {
-        setOrders((prev) => prev.filter((o) => o.id !== order.id));
+        setOrders((prev) => prev.filter((o) => o.id !== id));
       } else {
         setOrders((prev) =>
-          prev.map((o) => (o.id === order.id ? { ...o, status: "Rejected", note: note.trim() } : o))
+          prev.map((o) => (o.id === id ? { ...o, status: "Rejected", note } : o))
         );
       }
     } catch (err) {
+      setModalError(err.message || "Không thể từ chối đơn nạp.");
       if (err.status === 409) {
-        window.alert(err.message || "Đơn đã được xử lý trước đó.");
+        setRejectTarget(null);
         await loadTopups(topupFilter);
-      } else {
-        window.alert(err.message || "Không thể từ chối đơn nạp.");
       }
     } finally {
       setActionBusyId(null);
@@ -195,19 +220,23 @@ export default function AdminPage() {
   }
 
   // Delete Character
-  async function handleDeleteCharacter(char) {
+  function openDeleteCharModal(char) {
     if (actionBusyId) return;
-    const ok = window.confirm(
-      `Xóa nhân vật ${char.name} của ${char.ownerUsername}? Không khôi phục được.`
-    );
-    if (!ok) return;
+    setModalError("");
+    setDeleteCharTarget(char);
+  }
 
-    setActionBusyId(char.id);
+  async function handleConfirmDeleteChar() {
+    if (!deleteCharTarget || actionBusyId) return;
+    setActionBusyId(deleteCharTarget.id);
+    setModalError("");
     try {
-      await callApi(`/api/admin/characters/${char.id}`, "DELETE");
-      setCharacters((prev) => prev.filter((c) => c.id !== char.id));
+      await callApi(`/api/admin/characters/${deleteCharTarget.id}`, "DELETE");
+      const id = deleteCharTarget.id;
+      setDeleteCharTarget(null);
+      setCharacters((prev) => prev.filter((c) => c.id !== id));
     } catch (err) {
-      window.alert(err.message || "Không thể xóa nhân vật.");
+      setModalError(err.message || "Không thể xóa nhân vật.");
     } finally {
       setActionBusyId(null);
     }
@@ -388,7 +417,7 @@ export default function AdminPage() {
                             <div style={{ display: "flex", gap: "0.3rem", justifyContent: "center" }}>
                               <button
                                 type="button"
-                                onClick={() => handleApprove(o)}
+                                onClick={() => openApproveModal(o)}
                                 disabled={actionBusyId === o.id}
                                 style={{
                                   background: "var(--moss)",
@@ -405,7 +434,7 @@ export default function AdminPage() {
                               </button>
                               <button
                                 type="button"
-                                onClick={() => handleReject(o)}
+                                onClick={() => openRejectModal(o)}
                                 disabled={actionBusyId === o.id}
                                 style={{
                                   background: "rgba(168,72,50,0.1)",
@@ -517,7 +546,7 @@ export default function AdminPage() {
                         <td style={{ padding: "0.6rem", textAlign: "center" }}>
                           <button
                             type="button"
-                            onClick={() => handleDeleteCharacter(c)}
+                            onClick={() => openDeleteCharModal(c)}
                             disabled={actionBusyId === c.id}
                             style={{
                               background: "rgba(168,72,50,0.1)",
@@ -542,6 +571,120 @@ export default function AdminPage() {
           </section>
         )}
       </div>
+
+      {/* MODAL DUYỆT ĐƠN NẠP */}
+      {approveTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-approve-title"
+          onClick={(e) => { if (e.target === e.currentTarget && !actionBusyId) { setApproveTarget(null); setModalError(""); } }}
+          style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem", background: "rgba(13,30,33,0.72)", backdropFilter: "blur(4px)", animation: "hero-fade-in 0.18s ease" }}
+        >
+          <div style={{ background: "var(--paper-card)", border: "1.5px solid var(--line-gold)", borderRadius: "var(--radius-md)", boxShadow: "var(--shadow-gold), var(--shadow-lg)", width: "100%", maxWidth: "420px", padding: "2rem 2rem 1.6rem", animation: "alert-slide-in 0.22s ease" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.2rem" }}>
+              <div>
+                <div style={{ fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--moss)", fontWeight: 700, marginBottom: "0.3rem" }}>Xác nhận duyệt đơn</div>
+                <h2 id="modal-approve-title" style={{ margin: 0, fontSize: "1.2rem", fontFamily: "var(--font-display)", color: "var(--ink)" }}>#{approveTarget.id} – {approveTarget.packageName}</h2>
+              </div>
+              <button type="button" aria-label="Đóng" onClick={() => { setApproveTarget(null); setModalError(""); }} disabled={!!actionBusyId} style={{ background: "none", border: "none", cursor: actionBusyId ? "not-allowed" : "pointer", color: "var(--muted)", fontSize: "1.3rem", lineHeight: 1, padding: "0.2rem", opacity: actionBusyId ? 0.5 : 1 }}>✕</button>
+            </div>
+            <div style={{ background: "rgba(95,116,84,0.08)", border: "1px solid rgba(95,116,84,0.25)", borderRadius: "var(--radius-sm)", padding: "1rem 1.1rem", marginBottom: "1.2rem", fontSize: "0.9rem", lineHeight: 1.65 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
+                <span style={{ color: "var(--muted)" }}>Tài khoản</span>
+                <strong>{approveTarget.username}</strong>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
+                <span style={{ color: "var(--muted)" }}>Nội dung CK</span>
+                <code style={{ fontFamily: "monospace", fontWeight: 700, color: "var(--gold-dark)" }}>{approveTarget.transferContent}</code>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.4rem" }}>
+                <span style={{ color: "var(--muted)" }}>Số tiền</span>
+                <strong style={{ color: "var(--rust-light)" }}>{formatVnd(approveTarget.amount)}</strong>
+              </div>
+              <div style={{ display: "flex", justifyContent: "space-between" }}>
+                <span style={{ color: "var(--muted)" }}>Xu sẽ cộng</span>
+                <strong style={{ color: "var(--gold-dark)" }}>{formatXu(approveTarget.xuReceived)}</strong>
+              </div>
+            </div>
+            {modalError && <p style={{ margin: "0 0 1rem", fontSize: "0.88rem", fontWeight: 600, color: "var(--rust)", background: "rgba(168,72,50,0.08)", padding: "0.6rem 0.8rem", borderRadius: "4px", border: "1px solid rgba(168,72,50,0.2)" }}>⚠ {modalError}</p>}
+            <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end" }}>
+              <button type="button" onClick={() => { setApproveTarget(null); setModalError(""); }} disabled={!!actionBusyId} style={{ background: "none", border: "1px solid var(--line-strong)", color: "var(--ink)", padding: "0.6rem 1.2rem", borderRadius: "var(--radius-sm)", cursor: actionBusyId ? "not-allowed" : "pointer", fontWeight: 600, fontSize: "0.92rem", opacity: actionBusyId ? 0.6 : 1 }}>Hủy</button>
+              <button type="button" onClick={handleConfirmApprove} disabled={!!actionBusyId} style={{ background: "var(--moss)", color: "#fff", border: "none", padding: "0.6rem 1.4rem", borderRadius: "var(--radius-sm)", cursor: actionBusyId ? "not-allowed" : "pointer", fontWeight: 700, fontSize: "0.92rem", opacity: actionBusyId ? 0.6 : 1, minWidth: "120px" }}>
+                {actionBusyId ? "Đang duyệt…" : "✓ Duyệt đơn"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL TỪ CHỐI ĐƠN NẠP */}
+      {rejectTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-reject-title"
+          onClick={(e) => { if (e.target === e.currentTarget && !actionBusyId) { setRejectTarget(null); setRejectNote(""); setModalError(""); } }}
+          style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem", background: "rgba(13,30,33,0.72)", backdropFilter: "blur(4px)", animation: "hero-fade-in 0.18s ease" }}
+        >
+          <div style={{ background: "var(--paper-card)", border: "1.5px solid rgba(168,72,50,0.4)", borderRadius: "var(--radius-md)", boxShadow: "0 8px 30px var(--rust-glow), var(--shadow-lg)", width: "100%", maxWidth: "400px", padding: "2rem 2rem 1.6rem", animation: "alert-slide-in 0.22s ease" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.2rem" }}>
+              <div>
+                <div style={{ fontSize: "0.78rem", textTransform: "uppercase", letterSpacing: "0.08em", color: "var(--rust)", fontWeight: 700, marginBottom: "0.3rem" }}>Từ chối đơn nạp</div>
+                <h2 id="modal-reject-title" style={{ margin: 0, fontSize: "1.2rem", fontFamily: "var(--font-display)", color: "var(--ink)" }}>#{rejectTarget.id} – {rejectTarget.username}</h2>
+              </div>
+              <button type="button" aria-label="Đóng" onClick={() => { setRejectTarget(null); setRejectNote(""); setModalError(""); }} disabled={!!actionBusyId} style={{ background: "none", border: "none", cursor: actionBusyId ? "not-allowed" : "pointer", color: "var(--muted)", fontSize: "1.3rem", lineHeight: 1, padding: "0.2rem", opacity: actionBusyId ? 0.5 : 1 }}>✕</button>
+            </div>
+            <label style={{ display: "block", fontSize: "0.88rem", fontWeight: 600, color: "var(--ink)", marginBottom: "0.4rem" }}>
+              Lý do từ chối <span style={{ color: "var(--rust)" }}>*</span>
+            </label>
+            <textarea
+              value={rejectNote}
+              onChange={(e) => { setRejectNote(e.target.value); setRejectNoteError(""); }}
+              disabled={!!actionBusyId}
+              placeholder="Nhập lý do từ chối đơn nạp…"
+              rows={3}
+              style={{ width: "100%", boxSizing: "border-box", padding: "0.6rem 0.8rem", border: `1px solid ${rejectNoteError ? "var(--rust)" : "var(--line-strong)"}`, borderRadius: "var(--radius-sm)", background: "var(--paper)", color: "var(--ink)", fontFamily: "inherit", fontSize: "0.92rem", resize: "vertical", outline: "none", marginBottom: "0.3rem" }}
+            />
+            {rejectNoteError && <p style={{ margin: "0 0 0.8rem", fontSize: "0.82rem", color: "var(--rust)", fontWeight: 600 }}>⚠ {rejectNoteError}</p>}
+            {modalError && <p style={{ margin: "0.5rem 0 0.8rem", fontSize: "0.88rem", fontWeight: 600, color: "var(--rust)", background: "rgba(168,72,50,0.08)", padding: "0.5rem 0.8rem", borderRadius: "4px", border: "1px solid rgba(168,72,50,0.2)" }}>⚠ {modalError}</p>}
+            <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end", marginTop: "1rem" }}>
+              <button type="button" onClick={() => { setRejectTarget(null); setRejectNote(""); setModalError(""); }} disabled={!!actionBusyId} style={{ background: "none", border: "1px solid var(--line-strong)", color: "var(--ink)", padding: "0.6rem 1.2rem", borderRadius: "var(--radius-sm)", cursor: actionBusyId ? "not-allowed" : "pointer", fontWeight: 600, fontSize: "0.92rem", opacity: actionBusyId ? 0.6 : 1 }}>Hủy</button>
+              <button type="button" onClick={handleConfirmReject} disabled={!!actionBusyId} className="button button-danger" style={{ minWidth: "120px", minHeight: "40px", padding: "0.6rem 1.2rem" }}>
+                {actionBusyId ? "Đang xử lý…" : "Từ chối đơn"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL XÓA NHÂN VẬT */}
+      {deleteCharTarget && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="modal-delete-char-title"
+          onClick={(e) => { if (e.target === e.currentTarget && !actionBusyId) { setDeleteCharTarget(null); setModalError(""); } }}
+          style={{ position: "fixed", inset: 0, zIndex: 1000, display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem", background: "rgba(13,30,33,0.72)", backdropFilter: "blur(4px)", animation: "hero-fade-in 0.18s ease" }}
+        >
+          <div style={{ background: "var(--paper-card)", border: "1.5px solid rgba(168,72,50,0.4)", borderRadius: "var(--radius-md)", boxShadow: "0 8px 30px var(--rust-glow), var(--shadow-lg)", width: "100%", maxWidth: "360px", padding: "2rem 2rem 1.6rem", animation: "alert-slide-in 0.22s ease" }}>
+            <h2 id="modal-delete-char-title" style={{ margin: "0 0 0.5rem", fontSize: "1.2rem", fontFamily: "var(--font-display)", color: "var(--ink)" }}>Xóa nhân vật?</h2>
+            <p style={{ margin: "0 0 0.5rem", fontSize: "0.95rem", color: "var(--ink)" }}>
+              <strong>{deleteCharTarget.name}</strong> ({deleteCharTarget.className || deleteCharTarget.classId})
+            </p>
+            <p style={{ margin: "0 0 1.4rem", fontSize: "0.88rem", color: "var(--muted)" }}>
+              Chủ sở hữu: <strong>{deleteCharTarget.ownerUsername}</strong>. Thao tác này không thể khôi phục.
+            </p>
+            {modalError && <p style={{ margin: "0 0 1rem", fontSize: "0.88rem", fontWeight: 600, color: "var(--rust)", background: "rgba(168,72,50,0.08)", padding: "0.6rem 0.8rem", borderRadius: "4px", border: "1px solid rgba(168,72,50,0.2)" }}>⚠ {modalError}</p>}
+            <div style={{ display: "flex", gap: "0.75rem", justifyContent: "flex-end" }}>
+              <button type="button" onClick={() => { setDeleteCharTarget(null); setModalError(""); }} disabled={!!actionBusyId} style={{ background: "none", border: "1px solid var(--line-strong)", color: "var(--ink)", padding: "0.6rem 1.2rem", borderRadius: "var(--radius-sm)", cursor: actionBusyId ? "not-allowed" : "pointer", fontWeight: 600, fontSize: "0.92rem", opacity: actionBusyId ? 0.6 : 1 }}>Giữ lại</button>
+              <button type="button" onClick={handleConfirmDeleteChar} disabled={!!actionBusyId} className="button button-danger" style={{ minWidth: "120px", minHeight: "40px", padding: "0.6rem 1.2rem" }}>
+                {actionBusyId ? "Đang xóa…" : "Xóa nhân vật"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

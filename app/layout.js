@@ -1,4 +1,5 @@
 import Link from "next/link";
+import NavLinks from "@/components/NavLinks";
 import "./globals.css";
 
 export const metadata = {
@@ -9,14 +10,6 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="vi">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&subset=vietnamese,latin,latin-ext&display=swap"
-          rel="stylesheet"
-        />
-      </head>
       <body>
         <header className="site-header">
           <div className="shell header-inner">
@@ -24,9 +17,7 @@ export default function RootLayout({ children }) {
               Sương Lĩnh
             </Link>
             <nav className="nav" aria-label="Điều hướng chính">
-              <Link href="/#lop">Ba lớp nhân vật</Link>
-              <Link href="/dang-nhap">Đăng nhập</Link>
-              <Link href="/tai-khoan">Quản lý nhân vật</Link>
+              <NavLinks />
             </nav>
           </div>
         </header>

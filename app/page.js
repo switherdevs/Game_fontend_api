@@ -1,4 +1,6 @@
 import Link from "next/link";
+import ClassStats from "@/components/ClassStats";
+import PackageTable from "@/components/PackageTable";
 
 function MapArt() {
   return (
@@ -17,24 +19,69 @@ function MapArt() {
   );
 }
 
-const classes = [
-  { name: "Warrior", symbol: "ᛉ", text: "Đứng vững nơi tuyến đầu, bảo vệ đồng đội qua mọi trận chiến." },
-  { name: "Mage", symbol: "✳", text: "Lắng nghe ma thuật cổ xưa và biến tri thức thành sức mạnh." },
-  { name: "Archer", symbol: "⌁", text: "Băng qua rừng sâu, tìm đúng mục tiêu giữa màn sương." },
-];
-
 export default function Home() {
-  return <main>
-    <section className="hero"><MapArt/><div className="shell"><div className="hero-copy">
-      <span className="kicker">Miền biên viễn đang thức giấc</span><h1>Sương Lĩnh,<br/>game nhập vai</h1>
-      <p>Qua những lối mòn phủ sương, hành trình của bạn bắt đầu bằng một cái tên và một lựa chọn.</p>
-      <div className="actions"><Link className="button" href="/dang-nhap">Tạo tài khoản</Link><Link className="button button-secondary" href="#lop">Xem ba lớp</Link></div>
-    </div></div></section>
-    <section className="section world-section"><div className="shell"><div className="section-heading"><span className="kicker">Vùng đất chưa được kể hết</span><h2>Mỗi con đường giữ một bí mật.</h2><p>Những dãy núi, rừng cổ và con sông lặng lẽ gặp nhau dưới màn sương. Hãy chọn hướng đi của riêng bạn.</p></div>
-      <div className="map-panel" role="img" aria-label="Bản đồ minh họa với rừng, sông và Thành Sương"><span className="map-label map-label-one">Rừng Thì Thầm</span><span className="map-label map-label-two">Thành Sương</span></div>
-    </div></section>
-    <section className="section" id="lop"><div className="shell"><div className="section-heading"><span className="kicker">Chọn cách bạn bước vào huyền thoại</span><h2>Ba lớp, ba lời thề.</h2></div><div className="classes">{classes.map(item=><article className="class-card" key={item.name}><span className="class-symbol" aria-hidden="true">{item.symbol}</span><h3>{item.name}</h3><p>{item.text}</p></article>)}</div></div></section>
-    <section className="section world-section"><div className="shell"><div className="section-heading"><span className="kicker">Luật chơi</span><h2>Những khởi đầu công bằng.</h2><p>Chỉ số khởi tạo và giới hạn được áp dụng trực tiếp bởi Game API.</p></div><div className="stats"><div className="stat"><strong>1–100</strong><span>Cấp nhân vật</span></div><div className="stat"><strong>100</strong><span>HP ban đầu</span></div><div className="stat"><strong>2–50</strong><span>Ký tự tên</span></div><div className="stat"><strong>6+</strong><span>Ký tự mật khẩu</span></div></div></div></section>
-    <section className="section"><div className="shell"><div className="section-heading"><span className="kicker">Bắt đầu hành trình</span><h2>Ba bước đến Sương Lĩnh.</h2></div><div className="steps"><article className="step"><h3>Đăng ký</h3><p>Tạo tài khoản để lưu nhân vật của bạn.</p></article><article className="step"><h3>Đăng nhập</h3><p>Nhận vé vào cổng an toàn cho phiên chơi.</p></article><article className="step"><h3>Tạo nhân vật</h3><p>Đặt tên, chọn lớp rồi bước ra khỏi thành.</p></article></div><div className="actions"><Link className="button" href="/dang-nhap">Tạo tài khoản</Link></div></div></section>
-  </main>;
+  return (
+    <main>
+      <section className="hero">
+        <MapArt />
+        <div className="shell">
+          <div className="hero-copy">
+            <span className="kicker">Game nhập vai kỳ ảo cổ phong</span>
+            <h1>Sương Lĩnh</h1>
+            <p>Khám phá vùng đất phủ sương huyền bí, chọn lựa vận mệnh và khởi đầu huyền thoại nhập vai của chính bạn.</p>
+            <div className="actions">
+              <Link className="button" href="/dang-nhap">Tạo tài khoản</Link>
+              <Link className="button button-secondary" href="#goi-nap">Xem bảng giá</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section world-section">
+        <div className="shell">
+          <div className="section-heading">
+            <span className="kicker">Vùng đất chưa được kể hết</span>
+            <h2>Mỗi con đường giữ một bí mật</h2>
+            <p>Những dãy núi, rừng cổ và con sông lặng lẽ gặp nhau dưới màn sương. Hãy chọn hướng đi của riêng bạn.</p>
+          </div>
+          <div className="map-panel" role="img" aria-label="Bản đồ minh họa với rừng, sông và Thành Sương">
+            <span className="map-label map-label-one">Rừng Thì Thầm</span>
+            <span className="map-label map-label-two">Thành Sương</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Ba lớp nhân vật - Gọi API GET /api/classes */}
+      <ClassStats />
+
+      {/* Bảng giá gói nạp - Gọi API GET /api/topup-packages */}
+      <PackageTable />
+
+      <section className="section">
+        <div className="shell">
+          <div className="section-heading">
+            <span className="kicker">Bắt đầu hành trình</span>
+            <h2>Ba bước đến Sương Lĩnh</h2>
+          </div>
+          <div className="steps">
+            <article className="step">
+              <h3>1. Đăng ký</h3>
+              <p>Tạo tài khoản để nhận mã định danh người chơi và lưu hành trình nhân vật.</p>
+            </article>
+            <article className="step">
+              <h3>2. Đăng nhập</h3>
+              <p>Xác thực phiên chơi an toàn qua API Backend của hệ thống.</p>
+            </article>
+            <article className="step">
+              <h3>3. Tạo nhân vật</h3>
+              <p>Chọn lớp Chiến Binh, Pháp Sư hoặc Cung Thủ và bước chân vào thế giới Sương Lĩnh.</p>
+            </article>
+          </div>
+          <div className="actions" style={{ justifyContent: "center", marginTop: "2.5rem" }}>
+            <Link className="button" href="/dang-nhap">Tham gia ngay</Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
 }

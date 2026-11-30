@@ -135,7 +135,8 @@ h1, h2, h3, h4 {
   gap: 1.8rem;
 }
 
-.nav a {
+.nav a,
+.nav-btn-link {
   position: relative;
   color: #e5e3d7;
   font-size: 0.96rem;
@@ -143,9 +144,14 @@ h1, h2, h3, h4 {
   letter-spacing: 0.03em;
   padding: 0.4rem 0.2rem;
   transition: color 0.2s ease;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
 }
 
-.nav a::after {
+.nav a::after,
+.nav-btn-link::after {
   content: '';
   position: absolute;
   bottom: 0;
@@ -157,11 +163,13 @@ h1, h2, h3, h4 {
   transition: width 0.25s ease, left 0.25s ease;
 }
 
-.nav a:hover {
+.nav a:hover,
+.nav-btn-link:hover {
   color: var(--gold-light);
 }
 
-.nav a:hover::after {
+.nav a:hover::after,
+.nav-btn-link:hover::after {
   width: 100%;
   left: 0;
 }

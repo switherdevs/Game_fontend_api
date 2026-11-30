@@ -19,8 +19,12 @@ export default function LoginPage() {
     const data = Object.fromEntries(new FormData(event.currentTarget));
     try {
       const result = await callApi("/api/auth/login", "POST", data);
-      saveLogin(null, result.username);
-      router.push("/tai-khoan");
+      saveLogin(result.token, result.username, result.role);
+      if (result.role === "Admin") {
+        router.push("/quan-tri");
+      } else {
+        router.push("/tai-khoan");
+      }
     } catch (error) {
       setLoginMessage({ text: error.message || "Tên đăng nhập hoặc mật khẩu không đúng.", error: true });
     } finally {
@@ -38,7 +42,7 @@ export default function LoginPage() {
     try {
       const result = await callApi("/api/auth/register", "POST", data);
       setRegisterMessage({
-        text: `Đã khai mở tài khoản "${result.username}" thành công! Mời bạn đăng nhập ngay ở biểu mẫu bên cạnh.`,
+        text: `Đã tạo tài khoản ${result.username} — mã tài khoản ${result.accountCode}. Hãy đăng nhập ở form bên cạnh.`,
         error: false,
       });
       form.reset();
@@ -59,6 +63,9 @@ export default function LoginPage() {
           </h1>
           <p className="page-intro" style={{ margin: "0 auto" }}>
             Đăng nhập để tiếp tục sứ mệnh cùng các dũng sĩ, hoặc mở cánh cửa tài khoản mới để khắc tên mình vào biên niên sử.
+          </p>
+          <p style={{ fontSize: "0.88rem", color: "var(--gold-dark)", marginTop: "0.8rem", fontWeight: 600 }}>
+            Tài khoản này dùng chung cho web và game Unity.
           </p>
         </div>
 

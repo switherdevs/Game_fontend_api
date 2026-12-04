@@ -53,36 +53,9 @@ export default function AccountPage() {
   }, [requireLogin]);
 
   useEffect(() => {
-    let ignore = false;
-    async function init() {
-      try {
-        const [profileRes, charListRes, classesRes] = await Promise.all([
-          callApi("/api/accounts/me"),
-          callApi("/api/characters"),
-          callApi("/api/classes"),
-        ]);
-        if (!ignore) {
-          setProfile(profileRes);
-          setCharacters(charListRes || []);
-          setClasses(classesRes || []);
-          setStatus("ready");
-        }
-      } catch (error) {
-        if (error.status === 401) {
-          requireLogin();
-          return;
-        }
-        if (!ignore) {
-          setCharError(error.message || "Không thể tải dữ liệu tài khoản.");
-          setStatus("error");
-        }
-      }
-    }
-    init();
-    return () => {
-      ignore = true;
-    };
-  }, [requireLogin]);
+    // Defer so loading state updates don't cascade synchronously in the effect body.
+    queueMicrotask(() => loadData());
+  }, [loadData]);
 
   // Copy AccountCode
   async function copyAccountCode() {

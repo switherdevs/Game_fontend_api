@@ -1,6 +1,21 @@
 import Link from "next/link";
+import { Plus_Jakarta_Sans, Playfair_Display } from "next/font/google";
 import NavLinks from "@/components/NavLinks";
 import "./globals.css";
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  subsets: ["latin", "vietnamese"],
+  weight: ["500", "600", "700"],
+  variable: "--font-body",
+  display: "swap",
+});
+
+const playfairDisplay = Playfair_Display({
+  subsets: ["latin", "vietnamese"],
+  weight: ["600", "700", "800", "900"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 export const metadata = {
   title: "Sương Lĩnh — Game nhập vai huyền thoại",
@@ -10,7 +25,7 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="vi">
-      <body>
+      <body className={`${plusJakartaSans.className} ${playfairDisplay.className}`}>
         <header className="site-header">
           <div className="shell header-inner">
             <Link className="brand" href="/" aria-label="Sương Lĩnh - Trang chủ">

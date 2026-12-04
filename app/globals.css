@@ -121,7 +121,7 @@ h1, h2, h3, h4 {
 }
 
 .brand:hover {
-  color: #fff;
+  color: var(--color-footer-link-hover);
   transform: scale(1.02);
 }
 
@@ -138,7 +138,7 @@ h1, h2, h3, h4 {
 .nav a,
 .nav-btn-link {
   position: relative;
-  color: #e5e3d7;
+  color: var(--color-nav-link);
   font-size: 0.96rem;
   font-weight: 600;
   letter-spacing: 0.03em;
@@ -181,7 +181,7 @@ h1, h2, h3, h4 {
   margin-top: auto;
   padding: 2.4rem 0;
   background: var(--ink);
-  color: #dedad0;
+  color: var(--color-footer-text);
   border-top: 1px solid rgba(212, 163, 71, 0.3);
   font-size: 0.92rem;
 }
@@ -201,7 +201,7 @@ h1, h2, h3, h4 {
 }
 
 .footer-inner a:hover {
-  color: #fff;
+  color: var(--color-footer-link-hover);
   text-decoration: underline;
 }
 
@@ -214,7 +214,7 @@ h1, h2, h3, h4 {
   min-height: 660px;
   display: grid;
   align-items: center;
-  background: radial-gradient(circle at 75% 30%, #1c3c40 0%, #0d1e21 70%);
+  background: radial-gradient(circle at 75% 30%, var(--color-hero-gradient-start) 0%, var(--color-hero-gradient-end) 70%);
   color: var(--paper);
   isolation: isolate;
   border-bottom: 2px solid var(--gold-dark);
@@ -258,7 +258,7 @@ h1, h2, h3, h4 {
 
 .hero p {
   max-width: 530px;
-  color: #dedbd0;
+  color: var(--color-hero-text);
   font-size: 1.15rem;
   line-height: 1.7;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
@@ -296,9 +296,9 @@ h1, h2, h3, h4 {
 
 .button:hover {
   transform: translateY(-2px);
-  background: linear-gradient(135deg, #ffe096 0%, #deb158 100%);
+  background: linear-gradient(135deg, var(--color-button-hover-start) 0%, var(--color-button-hover-end) 100%);
   box-shadow: 0 6px 20px rgba(212, 163, 71, 0.5);
-  color: #071315;
+  color: var(--color-button-hover-text);
 }
 
 .button:active {
@@ -321,19 +321,6 @@ h1, h2, h3, h4 {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
 }
 
-.account-top .button-secondary {
-  color: var(--ink);
-  border-color: var(--line-strong);
-  background: var(--paper-light);
-}
-
-.account-top .button-secondary:hover {
-  background: var(--ink);
-  color: var(--paper-light);
-  border-color: var(--ink);
-  box-shadow: 0 4px 14px rgba(13, 30, 33, 0.2);
-}
-
 .button-danger {
   background: rgba(168, 72, 50, 0.08);
   border: 1px solid var(--rust);
@@ -346,7 +333,7 @@ h1, h2, h3, h4 {
 
 .button-danger:hover {
   background: var(--rust);
-  color: #fff;
+  color: var(--color-footer-link-hover);
   border-color: var(--rust);
   box-shadow: 0 4px 12px var(--rust-glow);
 }
@@ -398,7 +385,7 @@ h1, h2, h3, h4 {
   min-height: 320px;
   padding: 2.5rem;
   overflow: hidden;
-  background: radial-gradient(circle at 40% 50%, #e5ddbc 0%, #d4caa2 100%);
+  background: radial-gradient(circle at 40% 50%, var(--color-map-gradient-start) 0%, var(--color-map-gradient-end) 100%);
   border: 2px solid var(--line-gold);
   border-radius: var(--radius-md);
   box-shadow: inset 0 0 40px rgba(16, 39, 43, 0.12), var(--shadow-md);
@@ -478,17 +465,17 @@ h1, h2, h3, h4 {
 }
 
 .class-card:nth-child(2) {
-  background: linear-gradient(180deg, #2b3e42 0%, #142528 100%);
+  background: linear-gradient(180deg, var(--color-class-card-2-start) 0%, var(--color-class-card-2-end) 100%);
 }
 
 .class-card:nth-child(3) {
-  background: linear-gradient(180deg, #445439 0%, #1e2918 100%);
+  background: linear-gradient(180deg, var(--color-class-card-3-start) 0%, var(--color-class-card-3-end) 100%);
 }
 
 .class-card:hover {
   transform: translateY(-8px);
   border-color: var(--gold);
-  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.38), var(--shadow-gold);
+  box-shadow: 0 18px 36px rgba(13, 30, 33, 0.38), var(--shadow-gold);
 }
 
 .class-symbol {
@@ -519,7 +506,7 @@ h1, h2, h3, h4 {
 
 .class-card p {
   margin: 0;
-  color: #dfdbcc;
+  color: var(--color-class-card-p);
   max-width: 30ch;
   font-size: 1.02rem;
   line-height: 1.6;
@@ -545,7 +532,7 @@ h1, h2, h3, h4 {
 }
 
 .stat:hover {
-  background: #f7f1df;
+  background: var(--color-stat-hover);
 }
 
 .stat:last-child {
@@ -681,9 +668,9 @@ h1, h2, h3, h4 {
   width: 100%;
   min-height: 48px;
   padding: 0.75rem 0.95rem;
-  background: #ffffff;
+  background: var(--color-input-bg);
   color: var(--ink);
-  border: 1.5px solid #b5bdad;
+  border: 1.5px solid var(--color-input-border);
   border-radius: var(--radius-sm);
   font-size: 1rem;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
@@ -718,235 +705,13 @@ h1, h2, h3, h4 {
 .message-error {
   background: rgba(168, 72, 50, 0.12);
   border: 1px solid var(--rust);
-  color: #8c1e18;
+  color: var(--color-message-error-text);
 }
 
 .message-success {
   background: rgba(95, 116, 84, 0.15);
   border: 1px solid var(--moss);
-  color: #275622;
-}
-
-/* ==========================================================================
-   ACCOUNT PAGE (QUẢN LÝ TÀI KHOẢN & NHÂN VẬT)
-   ========================================================================== */
-.account-top {
-  display: flex;
-  justify-content: space-between;
-  gap: 1.5rem;
-  align-items: center;
-  margin-bottom: 2.5rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--line-gold);
-}
-
-.account-name {
-  color: var(--muted);
-  font-size: 1.05rem;
-  margin: 0.4rem 0 0;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.account-name strong {
-  color: var(--ink);
-  background: #ecdcb9;
-  padding: 0.15rem 0.65rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--gold);
-}
-
-.account-grid {
-  display: grid;
-  grid-template-columns: minmax(280px, 0.85fr) 1.55fr;
-  gap: 2.2rem;
-  align-items: start;
-}
-
-/* Character Table */
-.character-table-wrap {
-  overflow-x: auto;
-  border: 1.5px solid var(--line-gold);
-  border-radius: var(--radius-md);
-  background: var(--paper-light);
-  box-shadow: var(--shadow-md);
-}
-
-.character-table {
-  border-collapse: collapse;
-  width: 100%;
-  min-width: 580px;
-  text-align: left;
-}
-
-.character-table th, .character-table td {
-  padding: 1.1rem 1.2rem;
-  border-bottom: 1px solid var(--line);
-}
-
-.character-table th {
-  background: var(--ink);
-  color: var(--gold-light);
-  font-family: var(--font-display);
-  font-size: 0.92rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  border-bottom: 2px solid var(--gold);
-}
-
-.character-table tbody tr {
-  transition: background 0.2s ease;
-}
-
-.character-table tbody tr:hover {
-  background: rgba(212, 163, 71, 0.08);
-}
-
-.character-table tbody tr:last-child td {
-  border-bottom: 0;
-}
-
-.character-table td {
-  font-size: 0.98rem;
-  font-weight: 500;
-}
-
-.character-table .number {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* States */
-.empty-state, .loading-state, .error-state {
-  padding: 3rem 2rem;
-  border: 2px dashed var(--line-gold);
-  border-radius: var(--radius-md);
-  background: var(--paper-light);
-  text-align: center;
-  box-shadow: var(--shadow-sm);
-}
-
-.empty-state h3 {
-  margin-top: 0;
-  font-size: 1.8rem;
-  color: var(--ink);
-}
-
-.empty-state p {
-  color: var(--muted);
-  max-width: 440px;
-  margin: 0.5rem auto 0;
-}
-
-.retry {
-  margin-top: 1.2rem;
-}
-
-/* Character Card View (Hiển thị thẻ bài nhân vật hiện đại) */
-.char-cards-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 1.4rem;
-  margin-bottom: 1.8rem;
-}
-
-.hero-char-card {
-  background: var(--paper-light);
-  border: 1.5px solid var(--line-gold);
-  border-radius: var(--radius-md);
-  padding: 1.4rem;
-  box-shadow: var(--shadow-md);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.hero-char-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg), var(--shadow-gold);
-  border-color: var(--gold);
-}
-
-.hero-char-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 0.8rem;
-}
-
-.hero-char-name {
-  font: 700 1.35rem var(--font-display);
-  color: var(--ink);
-  margin: 0;
-  line-height: 1.2;
-}
-
-.hero-char-class-badge {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--radius-sm);
-  letter-spacing: 0.05em;
-}
-
-.badge-warrior {
-  background: #3e2621;
-  color: #ffb499;
-  border: 1px solid #a84832;
-}
-
-.badge-mage {
-  background: #172a33;
-  color: #9fe2ff;
-  border: 1px solid #366b82;
-}
-
-.badge-archer {
-  background: #25331c;
-  color: #c0ebb0;
-  border: 1px solid #557540;
-}
-
-.hero-char-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.6rem;
-  padding: 0.6rem 0;
-  border-top: 1px dashed var(--line);
-  border-bottom: 1px dashed var(--line);
-  font-size: 0.9rem;
-}
-
-.hero-char-hp-bar {
-  height: 6px;
-  background: #e2dac0;
-  border-radius: 3px;
-  overflow: hidden;
-  margin-top: 0.3rem;
-}
-
-.hero-char-hp-fill {
-  height: 100%;
-  background: linear-gradient(90deg, #b03828, #e05b45);
-  border-radius: 3px;
+  color: var(--color-message-success-text);
 }
 
 /* Nguồn ảnh list */
@@ -1054,10 +819,16 @@ h1, h2, h3, h4 {
   .nav {
     width: 100%;
     justify-content: space-between;
-    gap: 0.8rem;
+    gap: 0.4rem;
   }
-  .nav a {
-    font-size: 0.9rem;
+  .nav a,
+  .nav-btn-link {
+    font-size: 0.85rem;
+    white-space: nowrap;
+    padding: 0.6rem 0.1rem;
+  }
+  .map-art-label {
+    display: none;
   }
   .hero {
     min-height: 520px;

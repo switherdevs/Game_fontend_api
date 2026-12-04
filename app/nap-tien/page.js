@@ -49,36 +49,9 @@ export default function TopupPage() {
   }, [requireLogin]);
 
   useEffect(() => {
-    let ignore = false;
-    async function init() {
-      try {
-        const [profileRes, pkgsRes, ordersRes] = await Promise.all([
-          callApi("/api/accounts/me"),
-          callApi("/api/topup-packages"),
-          callApi("/api/topups"),
-        ]);
-        if (!ignore) {
-          setProfile(profileRes);
-          setPackages(pkgsRes || []);
-          setOrders(ordersRes || []);
-          setStatus("ready");
-        }
-      } catch (err) {
-        if (err.status === 401) {
-          requireLogin();
-          return;
-        }
-        if (!ignore) {
-          setErrorMessage(err.message || "Không thể tải dữ liệu nạp tiền.");
-          setStatus("error");
-        }
-      }
-    }
-    init();
-    return () => {
-      ignore = true;
-    };
-  }, [requireLogin]);
+    // Defer so loading state updates don't cascade synchronously in the effect body.
+    queueMicrotask(() => loadData());
+  }, [loadData]);
 
   // Check if there is an active Pending order
   const pendingOrder = orders.find((o) => o.status === "Pending");
@@ -433,7 +406,7 @@ export default function TopupPage() {
                     <tbody>
                       {orders.map((order) => (
                         <tr key={order.id} style={{ borderBottom: "1px solid var(--line)" }}>
-                          <td style={{ padding: "0.8rem", fontWeight: 700 }}>#{order.id}</td>
+                          <td style={{ padding: "0.8rem", fontWeight: 700 }}>{order.orderCode || `#${order.id}`}</td>
                           <td style={{ padding: "0.8rem" }}>{order.packageName}</td>
                           <td style={{ padding: "0.8rem", textAlign: "right", fontWeight: 600 }}>{formatVnd(order.amount)}</td>
                           <td style={{ padding: "0.8rem", textAlign: "right", color: "var(--gold-dark)", fontWeight: 700 }}>{formatXu(order.xuReceived)}</td>

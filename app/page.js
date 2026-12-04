@@ -1,6 +1,5 @@
 import Link from "next/link";
-import ClassStats from "@/components/ClassStats";
-import PackageTable from "@/components/PackageTable";
+import DeferredSections from "@/components/DeferredSections";
 
 function MapArt() {
   return (
@@ -14,7 +13,7 @@ function MapArt() {
         <circle cx="1040" cy="420" r="120"/><circle cx="1040" cy="420" r="145"/>
       </g>
       <g fill="#d6a84f"><circle cx="1040" cy="420" r="7"/><circle cx="520" cy="310" r="5"/><circle cx="1270" cy="650" r="5"/></g>
-      <g fill="#f3edda" opacity=".72" fontFamily="Georgia,serif" fontStyle="italic" fontSize="24"><text x="1080" y="410">Thành Sương</text><text x="350" y="580">Rừng Thì Thầm</text></g>
+      <g className="map-art-label" fill="#f3edda" opacity=".72" fontFamily="Georgia,serif" fontStyle="italic" fontSize="24"><text x="1080" y="410">Thành Sương</text><text x="350" y="580">Rừng Thì Thầm</text></g>
     </svg>
   );
 }
@@ -51,11 +50,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Ba lớp nhân vật - Gọi API GET /api/classes */}
-      <ClassStats />
-
-      {/* Bảng giá gói nạp - Gọi API GET /api/topup-packages */}
-      <PackageTable />
+      {/* Ba lớp nhân vật & bảng giá — tách chunk, tải khi gần viewport */}
+      <DeferredSections />
 
       <section className="section">
         <div className="shell">

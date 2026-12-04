@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { callApi, getRole, getToken, logout } from "@/lib/api";
+import { callApi, getRole, logout } from "@/lib/api";
 import { formatDate, formatVnd, formatXu } from "@/lib/format";
 
 export default function AdminPage() {
@@ -21,6 +21,9 @@ export default function AdminPage() {
   const [rejectNoteError, setRejectNoteError] = useState("");
   const [deleteCharTarget, setDeleteCharTarget] = useState(null); // character to delete
   const [modalError, setModalError] = useState("");
+  // Thông báo cấp trang: dùng khi đơn đã bị tab khác xử lý trước (409).
+  // Phải hiển thị ngoài modal vì modal đóng lại ngay sau khi nhận 409.
+  const [pageNotice, setPageNotice] = useState("");
 
   // Tab 1: Topup orders
   const [topupFilter, setTopupFilter] = useState("Pending"); // Pending, Approved, Rejected, Cancelled, All
@@ -93,56 +96,23 @@ export default function AdminPage() {
   }, [requireLogin]);
 
   useEffect(() => {
-    const token = getToken();
     const role = getRole();
-    if (!token && !role) {
+    if (!role) {
       router.replace("/dang-nhap");
       return;
     }
 
-    let ignore = false;
-    async function fetchData() {
-      try {
-        if (activeTab === "topups") {
-          const query = topupFilter && topupFilter !== "All" ? `?status=${topupFilter}` : "";
-          const data = await callApi(`/api/admin/topups${query}`);
-          if (!ignore) {
-            setOrders(data || []);
-            setIsForbidden(false);
-          }
-        } else if (activeTab === "accounts") {
-          const data = await callApi("/api/admin/accounts");
-          if (!ignore) {
-            setAccounts(data || []);
-            setIsForbidden(false);
-          }
-        } else if (activeTab === "characters") {
-          const data = await callApi("/api/admin/characters");
-          if (!ignore) {
-            setCharacters(data || []);
-            setIsForbidden(false);
-          }
-        }
-      } catch (err) {
-        if (err.status === 401) {
-          requireLogin();
-          return;
-        }
-        if (err.status === 403 && !ignore) {
-          setIsForbidden(true);
-        }
-      } finally {
-        if (!ignore) {
-          setLoading(false);
-        }
+    // Defer state updates out of the effect body.
+    queueMicrotask(() => {
+      if (activeTab === "topups") {
+        loadTopups(topupFilter);
+      } else if (activeTab === "accounts") {
+        loadAccounts();
+      } else if (activeTab === "characters") {
+        loadCharacters();
       }
-    }
-
-    fetchData();
-    return () => {
-      ignore = true;
-    };
-  }, [activeTab, topupFilter, requireLogin, router]);
+    });
+  }, [activeTab, topupFilter, loadTopups, loadAccounts, loadCharacters, router]);
 
   // Approve Order
   function openApproveModal(order) {
@@ -155,6 +125,7 @@ export default function AdminPage() {
     if (!approveTarget || actionBusyId) return;
     setActionBusyId(approveTarget.id);
     setModalError("");
+    setPageNotice("");
     try {
       await callApi(`/api/admin/topups/${approveTarget.id}/approve`, "PUT");
       const id = approveTarget.id;
@@ -167,10 +138,14 @@ export default function AdminPage() {
         );
       }
     } catch (err) {
-      setModalError(err.message || "Không thể duyệt đơn nạp.");
       if (err.status === 409) {
+        // Đơn đã bị tab/phiên khác xử lý trước: đóng modal và báo ở cấp trang,
+        // vì nếu chỉ setModalError thì modal đóng mất và người dùng không đọc được.
         setApproveTarget(null);
+        setPageNotice(err.message || "Đơn đã được xử lý trước đó");
         await loadTopups(topupFilter);
+      } else {
+        setModalError(err.message || "Không thể duyệt đơn nạp.");
       }
     } finally {
       setActionBusyId(null);
@@ -195,6 +170,7 @@ export default function AdminPage() {
     setActionBusyId(rejectTarget.id);
     setRejectNoteError("");
     setModalError("");
+    setPageNotice("");
     try {
       await callApi(`/api/admin/topups/${rejectTarget.id}/reject`, "PUT", { note: rejectNote.trim() });
       const id = rejectTarget.id;
@@ -209,10 +185,13 @@ export default function AdminPage() {
         );
       }
     } catch (err) {
-      setModalError(err.message || "Không thể từ chối đơn nạp.");
       if (err.status === 409) {
         setRejectTarget(null);
+        setRejectNote("");
+        setPageNotice(err.message || "Đơn đã được xử lý trước đó");
         await loadTopups(topupFilter);
+      } else {
+        setModalError(err.message || "Không thể từ chối đơn nạp.");
       }
     } finally {
       setActionBusyId(null);
@@ -286,6 +265,12 @@ export default function AdminPage() {
           <span className="kicker">Hệ thống kiểm soát</span>
           <h1 className="page-title" style={{ margin: "0.2rem 0" }}>Bảng điều khiển Quản trị</h1>
         </div>
+
+        {pageNotice && (
+          <p className="message message-error" role="alert" style={{ marginBottom: "1.5rem" }}>
+            <span>⚠</span> {pageNotice}
+          </p>
+        )}
 
         {/* 3 TAB CHUYỂN ĐỔI */}
         <div style={{ display: "flex", gap: "0.5rem", borderBottom: "2px solid var(--line)", marginBottom: "1.8rem", flexWrap: "wrap" }}>
@@ -397,7 +382,7 @@ export default function AdminPage() {
                   <tbody>
                     {orders.map((o) => (
                       <tr key={o.id} style={{ borderBottom: "1px solid var(--line)" }}>
-                        <td style={{ padding: "0.6rem", fontWeight: 700 }}>#{o.id}</td>
+                        <td style={{ padding: "0.6rem", fontWeight: 700 }}>{o.orderCode || `#${o.id}`}</td>
                         <td style={{ padding: "0.6rem" }}>
                           <div><strong>{o.username}</strong></div>
                           <code style={{ fontSize: "0.78rem", color: "var(--muted)", fontFamily: "monospace" }}>{o.accountCode}</code>

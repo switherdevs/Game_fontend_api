@@ -2,38 +2,34 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import { getRole, getToken, getUsername, logout } from "@/lib/api";
 
-function subscribe(callback) {
-  window.addEventListener("storage", callback);
-  return () => window.removeEventListener("storage", callback);
-}
-
-function getSnapshot() {
-  const role = getRole() || "";
-  const token = getToken() || "";
-  const username = getUsername() || "";
-  return `${role}:::${token}:::${username}`;
-}
-
-function getServerSnapshot() {
-  return "::::::";
-}
-
 export default function NavLinks() {
-  // pathname dependency ensures re-evaluation on route changes
   const pathname = usePathname();
   const router = useRouter();
 
-  const store = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-  const [role, token, username] = store.split(":::");
-  const isLoggedIn = Boolean(token || username);
+  const [role, setRole] = useState(null);
+  const [username, setUsername] = useState(null);
 
-  async function handleLogout() {
-    await logout();
+  // Layout của App Router không tải lại khi chuyển trang, nên phải đọc localStorage
+  // trong useEffect và cho nó chạy lại mỗi khi đường dẫn đổi (usePathname làm phụ thuộc).
+  useEffect(() => {
+    // Defer để không setState đồng bộ ngay trong thân effect (tránh cascading render).
+    queueMicrotask(() => {
+      setRole(getRole());
+      setUsername(getUsername());
+    });
+  }, [pathname]);
+
+  function handleLogout() {
+    logout();
+    setRole(null);
+    setUsername(null);
     router.push("/dang-nhap");
   }
+
+  const isLoggedIn = Boolean(username) && Boolean(getToken());
 
   return (
     <>
@@ -53,8 +49,6 @@ export default function NavLinks() {
       ) : (
         <Link href="/dang-nhap">Đăng nhập</Link>
       )}
-      {/* Hidden element to tie pathname usage without linter complaints */}
-      <span style={{ display: "none" }} data-path={pathname} />
     </>
   );
 }

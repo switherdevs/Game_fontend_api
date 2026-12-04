@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&subset=vietnamese,latin,latin-ext&display=swap');
+/* Fonts are loaded via next/font/google in app/layout.js — see --font-body and --font-display there */
 
 :root {
   /* Phong cách Sương Lĩnh: Mực đêm, Giấy dó, Hoàng kim, Chu sa, Rêu phong */
@@ -29,8 +29,6 @@
   --radius-sm: 4px;
   --radius-md: 8px;
   --radius-lg: 12px;
-  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --space-1: 0.5rem;
   --space-2: 1rem;
   --space-3: 1.5rem;
@@ -38,4 +36,29 @@
   --space-5: 3rem;
   --space-6: 5rem;
   --content: 1180px;
+
+  /* Màu được hardcoded trong globals.css — tập trung vào đây */
+  --color-nav-link: #e5e3d7;
+  --color-footer-text: #dedad0;
+  --color-footer-link-hover: #fff;
+  --color-hero-text: #dedbd0;
+  --color-button-hover-text: #071315;
+  --color-button-hover-start: #ffe096;
+  --color-button-hover-end: #deb158;
+  --color-class-card-2-start: #2b3e42;
+  --color-class-card-2-end: #142528;
+  --color-class-card-3-start: #445439;
+  --color-class-card-3-end: #1e2918;
+  --color-class-card-p: #dfdbcc;
+  --color-stat-hover: #f7f1df;
+  --color-input-bg: #ffffff;
+  --color-input-border: #b5bdad;
+  --color-message-error-text: #8c1e18;
+  --color-message-success-text: #275622;
+
+  /* Màu gradient nền (hero & map-panel) */
+  --color-hero-gradient-start: #1c3c40;
+  --color-hero-gradient-end: var(--ink);
+  --color-map-gradient-start: #e5ddbc;
+  --color-map-gradient-end: #d4caa2;
 }

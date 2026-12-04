@@ -6,7 +6,7 @@ const api = await import("../lib/api.js");
 const format = await import("../lib/format.js");
 const bank = await import("../lib/bank-demo.js");
 
-test("callApi sends Bearer token and parses successful JSON", { concurrency: false }, async () => {
+test("callApi does not read token from localStorage (HttpOnly cookie), sends credentials: include", { concurrency: false }, async () => {
   globalThis.window = {};
   globalThis.localStorage = { getItem: key => key === "token" ? "test-token" : null };
   let request;
@@ -16,7 +16,7 @@ test("callApi sends Bearer token and parses successful JSON", { concurrency: fal
   };
   assert.deepEqual(await api.callApi("/api/characters"), [{ id: 3 }]);
   assert.equal(request.url, "http://localhost:5254/api/characters");
-  assert.equal(request.options.headers.Authorization, "Bearer test-token");
+  assert.equal(request.options.headers.Authorization, undefined);
   assert.equal(request.options.credentials, "include");
   delete globalThis.localStorage;
   delete globalThis.window;
@@ -42,7 +42,7 @@ test("callApi maps network failure to the Lab message", { concurrency: false }, 
   await assert.rejects(api.callApi("/api/characters"), error => error.status === 0 && error.message.includes("Không kết nối được máy chủ API"));
 });
 
-test("saveLogin, getRole, and logout manage 3 keys", { concurrency: false }, async () => {
+test("saveLogin, getRole, and logout manage username & role keys", { concurrency: false }, async () => {
   const store = {};
   globalThis.window = {};
   globalThis.localStorage = {
@@ -52,13 +52,11 @@ test("saveLogin, getRole, and logout manage 3 keys", { concurrency: false }, asy
   };
   globalThis.fetch = async () => new Response(null, { status: 204 });
 
-  api.saveLogin("sample-token", "hero1", "Player");
-  assert.equal(api.getToken(), "sample-token");
+  api.saveLogin("hero1", "Player");
   assert.equal(api.getUsername(), "hero1");
   assert.equal(api.getRole(), "Player");
 
   await api.logout();
-  assert.equal(api.getToken(), null);
   assert.equal(api.getUsername(), null);
   assert.equal(api.getRole(), null);
 
